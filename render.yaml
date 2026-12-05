@@ -1,0 +1,45 @@
+# SENTINEL-3 Render Blueprint
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Creates one web service and one PostgreSQL database, and wires the database
+# connection string into the service automatically.
+
+databases:
+  - name: sentinel3-db
+    databaseName: sentinel3
+    user: sentinel3
+    # basic-256mb is the smallest paid instance and keeps your data.
+    # "free" works for trying things out, but Render deletes free databases
+    # 30 days after creation (see README, "Plans and cost").
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: sentinel-3
+    runtime: node
+    # "free" spins down after ~15 minutes without traffic and takes about a minute
+    # to wake up. Use "starter" if you want the dashboard always ready.
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sentinel3-db
+          property: connectionString
+      # Secret used by the ESP32-S3 main station. Render generates it for you;
+      # read it in the dashboard under Environment after the first deploy.
+      - key: DEVICE_API_KEY
+        generateValue: true
+      # Password for the web dashboard. Render asks you to type it when you apply
+      # the Blueprint, so you can choose something you can enter on a phone.
+      - key: DASHBOARD_API_KEY
+        sync: false
+      - key: NODE_IDS
+        value: "01,02"
