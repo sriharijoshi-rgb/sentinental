@@ -4,7 +4,7 @@
   /* No secrets live in this file. The dashboard key is typed into the sign-in form,
      exchanged for an HttpOnly session cookie, and never stored by this script. */
 
-  const POLL_MS = 5000;
+  const POLL_MS = 2000;
   const DEFAULT_CENTER = [17.385, 78.4867]; // Hyderabad
   const DEFAULT_ZOOM = 11;
   const TONES = ['tone-a', 'tone-b', 'tone-c'];
